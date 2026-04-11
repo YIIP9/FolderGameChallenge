@@ -46,6 +46,30 @@ export function FolderGame() {
   const [feedback, setFeedback] = useState<{ text: string; isCorrect: boolean } | null>(null);
   const [savedScore, setSavedScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
+  const [showCopyFeedback, setShowCopyFeedback] = useState(false);
+
+  // Share functions
+  const shareOnTwitter = () => {
+    const finalScore = score + savedScore;
+    const text = `🎮 I just scored ${finalScore} points on Folder Chase! Can you beat my score? Try it now! 🚀 #FolderGameChallenge`;
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
+  };
+
+  const shareOnLine = () => {
+    const finalScore = score + savedScore;
+    const text = `🎮 I just scored ${finalScore} points on Folder Chase! Can you beat my score? Try it now! 🚀 #FolderGameChallenge`;
+    const url = `https://www.instagram.com/`;
+    window.open(url, "_blank");
+  };
+
+  const copyScore = () => {
+    const finalScore = score + savedScore;
+    const text = `🎮 Folder Chase Score: ${finalScore} points! #FolderGameChallenge`;
+    navigator.clipboard.writeText(text);
+    setShowCopyFeedback(true);
+    setTimeout(() => setShowCopyFeedback(false), 2000);
+  };
 
   // Load saved score on mount
   useEffect(() => {
@@ -287,6 +311,37 @@ export function FolderGame() {
               This foundation will help you navigate digital systems with confidence.
             </p>
           </div>
+
+          {/* Share Buttons */}
+          <div className="mb-8 space-y-3 w-full max-w-sm">
+            <p className="text-sm text-zinc-400 text-center mb-4">Share your score!</p>
+            <div className="grid gap-3 grid-cols-3">
+              <button
+                onClick={shareOnTwitter}
+                className="flex items-center justify-center gap-2 rounded-lg bg-blue-500 hover:bg-blue-600 px-4 py-3 font-bold text-white transition shadow-lg hover:shadow-blue-500/50"
+              >
+                <span>𝕏</span>
+              </button>
+              <button
+                onClick={shareOnLine}
+                className="flex items-center justify-center gap-2 rounded-lg bg-pink-500 hover:bg-pink-600 px-4 py-3 font-bold text-white transition shadow-lg hover:shadow-pink-500/50"
+              >
+                <span>📷</span>
+              </button>
+              <button
+                onClick={copyScore}
+                className="flex items-center justify-center gap-2 rounded-lg bg-cyan-500 hover:bg-cyan-600 px-4 py-3 font-bold text-white transition shadow-lg hover:shadow-cyan-500/50"
+              >
+                <span>📋</span>
+              </button>
+            </div>
+            {showCopyFeedback && (
+              <p className="text-center text-sm text-green-400 font-bold animate-pulse">
+                ✅ Copied!
+              </p>
+            )}
+          </div>
+
           <button
             onClick={resetGame}
             className="rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-12 py-4 text-2xl font-bold transition hover:from-purple-500 hover:to-pink-500 shadow-lg hover:shadow-pink-500/50"
