@@ -47,6 +47,12 @@ export function FolderGame() {
   const [savedScore, setSavedScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [showCopyFeedback, setShowCopyFeedback] = useState(false);
+  const [folderContents, setFolderContents] = useState<Record<string, string[]>>({
+    documents: [],
+    images: [],
+    media: [],
+    code: [],
+  });
 
   // Share functions
   const shareOnTwitter = () => {
@@ -105,6 +111,7 @@ export function FolderGame() {
     setLevel(1);
     setUsedFileIds(new Set());
     setCorrectCount(0);
+    setFolderContents({ documents: [], images: [], media: [], code: [] });
   };
 
   const handleDragStart = (file: FileItem) => {
@@ -125,6 +132,12 @@ export function FolderGame() {
       setScore(score + points);
       setFeedback({ text: `✅ Perfect! +${points} pts`, isCorrect: true });
       setCorrectCount(correctCount + 1);
+
+      // Add file to folder structure
+      setFolderContents((prev) => ({
+        ...prev,
+        [folder.id]: [...prev[folder.id], draggedFile.name],
+      }));
 
       // Remove file and add new one
       const newFiles = currentFiles.filter((f) => f.id !== draggedFile.id);
@@ -159,6 +172,7 @@ export function FolderGame() {
     setCurrentFiles([]);
     setUsedFileIds(new Set());
     setCorrectCount(0);
+    setFolderContents({ documents: [], images: [], media: [], code: [] });
   };
 
   return (
@@ -235,47 +249,82 @@ export function FolderGame() {
           </div>
 
           {/* Game Area */}
-          <div className="flex-1">
-            {/* Files to Sort */}
-            <div className="mb-12 space-y-4">
-              <h3 className="text-lg font-bold font-heading text-zinc-300 uppercase tracking-widest">
-                🎯 Sort these files:
-              </h3>
-              <div className="flex flex-wrap gap-4">
-                {currentFiles.map((file) => (
+          <div className="flex-1 flex gap-8">
+            {/* Left: Files and Folders */}
+            <div className="flex-1">
+              {/* Files to Sort */}
+              <div className="mb-12 space-y-4">
+                <h3 className="text-lg font-bold font-heading text-zinc-300 uppercase tracking-widest">
+                  🎯 Sort these files:
+                </h3>
+                <div className="flex flex-wrap gap-4">
+                  {currentFiles.map((file) => (
+                    <div
+                      key={file.id}
+                      draggable
+                      onDragStart={() => handleDragStart(file)}
+                      className={`cursor-grab rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 px-6 py-4 font-bold shadow-lg transition active:cursor-grabbing ${
+                        draggedFile?.id === file.id ? "opacity-50" : "hover:shadow-xl hover:scale-105"
+                      }`}
+                    >
+                      📁 {file.name}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Folders Grid */}
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {FOLDERS.map((folder) => (
                   <div
-                    key={file.id}
-                    draggable
-                    onDragStart={() => handleDragStart(file)}
-                    className={`cursor-grab rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 px-6 py-4 font-bold shadow-lg transition active:cursor-grabbing ${
-                      draggedFile?.id === file.id ? "opacity-50" : "hover:shadow-xl hover:scale-105"
+                    key={folder.id}
+                    onDragOver={handleDragOver}
+                    onDrop={() => handleDropOnFolder(folder)}
+                    className={`group flex h-44 cursor-drop flex-col items-center justify-center rounded-xl border-2 border-dashed transition ${
+                      draggedFile
+                        ? "border-white/40 bg-white/10"
+                        : "border-white/20 bg-white/5 hover:border-white/40 hover:bg-white/10"
                     }`}
                   >
-                    📁 {file.name}
+                    <div className={`mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br ${folder.color} text-4xl shadow-lg group-hover:scale-110 transition`}>
+                      {folder.icon}
+                    </div>
+                    <p className="font-bold text-center">{folder.name}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Folders Grid */}
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {FOLDERS.map((folder) => (
-                <div
-                  key={folder.id}
-                  onDragOver={handleDragOver}
-                  onDrop={() => handleDropOnFolder(folder)}
-                  className={`group flex h-44 cursor-drop flex-col items-center justify-center rounded-xl border-2 border-dashed transition ${
-                    draggedFile
-                      ? "border-white/40 bg-white/10"
-                      : "border-white/20 bg-white/5 hover:border-white/40 hover:bg-white/10"
-                  }`}
-                >
-                  <div className={`mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br ${folder.color} text-4xl shadow-lg group-hover:scale-110 transition`}>
-                    {folder.icon}
-                  </div>
-                  <p className="font-bold text-center">{folder.name}</p>
+            {/* Right: Folder Structure Display */}
+            <div className="w-80 sticky top-24 h-fit">
+              <div className="rounded-xl bg-gradient-to-br from-purple-900/40 to-pink-900/20 border border-purple-500/30 p-6">
+                <h3 className="text-lg font-bold font-heading text-purple-300 mb-4 uppercase tracking-widest">
+                  📁 Folder Structure
+                </h3>
+                <div className="space-y-4 text-sm font-mono text-zinc-300">
+                  {FOLDERS.map((folder) => (
+                    <div key={folder.id}>
+                      <div className="text-white font-bold mb-2 flex items-center gap-2">
+                        {folder.icon} {folder.name}
+                      </div>
+                      {folderContents[folder.id].length > 0 ? (
+                        <div className="ml-4 space-y-1">
+                          {folderContents[folder.id].map((fileName, idx) => (
+                            <div key={`${folder.id}-${idx}`} className="text-zinc-400 flex items-start gap-2">
+                              <span className="text-zinc-500">┗</span>
+                              <span>{fileName}</span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="ml-4 text-zinc-600 italic text-xs">
+                          (empty)
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
             </div>
           </div>
 
