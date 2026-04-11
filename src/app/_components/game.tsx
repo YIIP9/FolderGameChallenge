@@ -63,8 +63,6 @@ export function FolderGame() {
   };
 
   const shareOnLine = () => {
-    const finalScore = score + savedScore;
-    const text = `🎮 I just scored ${finalScore} points on Folder Chase! Can you beat my score? Try it now! 🚀 #FolderGameChallenge`;
     const url = `https://www.instagram.com/`;
     window.open(url, "_blank");
   };
@@ -72,7 +70,7 @@ export function FolderGame() {
   const copyScore = () => {
     const finalScore = score + savedScore;
     const text = `🎮 Folder Chase Score: ${finalScore} points! #FolderGameChallenge`;
-    navigator.clipboard.writeText(text);
+    void navigator.clipboard.writeText(text);
     setShowCopyFeedback(true);
     setTimeout(() => setShowCopyFeedback(false), 2000);
   };
@@ -136,7 +134,7 @@ export function FolderGame() {
       // Add file to folder structure
       setFolderContents((prev) => ({
         ...prev,
-        [folder.id]: [...prev[folder.id], draggedFile.name],
+        [folder.id]: [...(prev[folder.id] ?? []), draggedFile.name],
       }));
 
       // Remove file and add new one
@@ -307,9 +305,9 @@ export function FolderGame() {
                       <div className="text-white font-bold mb-2 flex items-center gap-2">
                         {folder.icon} {folder.name}
                       </div>
-                      {folderContents[folder.id].length > 0 ? (
+                      {(folderContents[folder.id] ?? []).length > 0 ? (
                         <div className="ml-4 space-y-1">
-                          {folderContents[folder.id].map((fileName, idx) => (
+                          {(folderContents[folder.id] ?? []).map((fileName, idx) => (
                             <div key={`${folder.id}-${idx}`} className="text-zinc-400 flex items-start gap-2">
                               <span className="text-zinc-500">┗</span>
                               <span>{fileName}</span>
@@ -354,7 +352,7 @@ export function FolderGame() {
           </p>
           <div className="mb-12 space-y-4 text-center">
             <p className="text-xl text-zinc-300">
-              You've become a file organization master! 🎓
+              You&apos;ve become a file organization master! 🎓
             </p>
             <p className="text-lg text-zinc-400">
               This foundation will help you navigate digital systems with confidence.
