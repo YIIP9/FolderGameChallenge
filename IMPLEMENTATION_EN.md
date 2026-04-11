@@ -2,9 +2,10 @@
 
 ## 📋 Project Overview
 
-**Folder Game Challenge** is an interactive educational game that enables computer beginners to learn file system fundamentals and digital literacy in an engaging, gamified environment.
+**Folder Chase** is an interactive educational game that enables computer beginners to learn file system fundamentals and digital literacy through a fast-paced **sushi-dash style gameplay**.
 
-**Development Period**: 90-Minute Challenge
+**Development Period**: 90-Minute Challenge  
+**Implementation Version**: Sushi Dash Style (Time Attack Format)
 
 ---
 
@@ -23,32 +24,55 @@
 
 1. **Menu Screen**
    - Logo display
-   - High-score display
+   - BEST SCORE & SESSION SCORE stats
    - Game start button
 
-2. **Game Stages (3 Levels)**
-   - **Level 1**: Basic file classification
-   - **Level 2**: More complex file types
-   - **Level 3**: Practical scenarios
+2. **Gameplay (60 seconds)**
+   - Files flow from left to right in conveyor-belt style
+   - Drag files and drop into correct folders (4 types)
+   - Correct placement: Score + Combo increase
+   - Incorrect placement: Feedback message + Combo reset
 
 3. **Game Over Screen**
-   - Final score display
+   - Final score
+   - Best score achievement
+   - Max combo reached
    - Replay button
 
-### Gameplay
+### File Spawn Rate (Level-dependent)
 
-- Drag files to drop into correct folders
-- Correct placement: +10 points (with level multiplier)
-- Incorrect placement: Feedback message (suggests correct folder)
-- 3 correct files completes level
+- **Level 1**: 1 file every 3 seconds
+- **Level 2**: 1 file every 2.5 seconds
+- **Level 3**: 1 file every 2 seconds
 
-### Score System
+### Drag & Drop Operation
+
+- Drag flowing file cards from the stream
+- Drop onto one of 4 folder zones
+- Correct match = Score awarded
+- Incorrect match = Feedback + Combo reset
+
+### Scoring System
+
+```javascript
+// Score calculation logic
+basePoints = 10 × level
+comboBonus = floor(comboCount × 2.5)
+finalScore = basePoints + comboBonus
+
+Examples:
+- Level 1, 1st correct: 10 points
+- Level 1, 2nd correct (×1 combo): 10 + 2 = 12 points
+- Level 1, 5th correct (×4 combo): 10 + 10 = 20 points
+```
+
+### Timer System
 
 ```
-Base Points = 10 × Level
-- Level 1: 1 file = 10 points
-- Level 2: 1 file = 20 points
-- Level 3: 1 file = 30 points
+Start: 60 seconds
+- Below 10 seconds: Screen flashes red (warning)
+- At 0 seconds: Auto game-over
+- Real-time display (1-second granularity)
 ```
 
 ---
@@ -191,25 +215,33 @@ export function FolderGame() {
 ## ✨ Implemented Features
 
 ### Game Logic
+- ✅ Time-attack game format (60 seconds)
+- ✅ Conveyor-belt style file streaming
 - ✅ Drag & drop detection
 - ✅ File-folder correctness validation
-- ✅ Score calculation (with level multiplier)
-- ✅ Level progression system
-- ✅ Game completion at 3 levels
-- ✅ File tracking (used files management)
+- ✅ Combo counter (with combo bonuses)
+- ✅ Score calculation (level multiplier × combo bonus)
+- ✅ Progressive difficulty (file spawn rate increases by level)
+- ✅ Auto game-over on timeout
 
-### UI Features
-- ✅ 3 game states (menu/playing/gameover)
-- ✅ Progress bar (level advancement indicator)
-- ✅ Real-time score & correct count display
-- ✅ Feedback messages (success/failure distinct messaging)
+### Animation & UI
+- ✅ Framer Motion file streaming animation
+- ✅ Visual feedback on drag-over
+- ✅ Three game state screens (menu/playing/gameover)
+- ✅ Real-time timer display (seconds)
+- ✅ Red flash alert below 10 seconds
+- ✅ Live score & combo display
+- ✅ Feedback messages (success/failure distinct)
+- ✅ Best Score vs Session Score display
 - ✅ Logo integration with animation
 - ✅ Responsive layout
 
-### Persistence Features
+### Persistence & Statistics
 - ✅ High-score auto-save to LocalStorage
-- ✅ Score persistence across global sessions
-- ✅ Score retrieval on app load
+- ✅ Cumulative session score
+- ✅ Best-score tracking
+- ✅ "NEW BEST SCORE!" notification
+- ✅ Score sync on game completion
 
 ---
 
