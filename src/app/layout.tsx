@@ -1,7 +1,7 @@
 import "~/styles/globals.css";
 
 import { type Metadata } from "next";
-import { Bakbak_One, Teko } from "next/font/google";
+import { Bakbak_One, IBM_Plex_Mono, Teko } from "next/font/google";
 
 import { TRPCReactProvider } from "~/trpc/react";
 
@@ -24,11 +24,17 @@ const bakbakOne = Bakbak_One({
   variable: "--font-bakbak-one",
 });
 
+const ibmPlexMono = IBM_Plex_Mono({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-ibm-plex-mono",
+});
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${teko.variable} ${bakbakOne.variable}`}>
+    <html lang="en" className={`${teko.variable} ${bakbakOne.variable} ${ibmPlexMono.variable}`}>
       <body className="min-h-screen bg-gradient-to-b from-purple-900 via-purple-950 to-[#0f0518] text-zinc-100 antialiased">
         <TRPCReactProvider>{children}</TRPCReactProvider>
       </body>
